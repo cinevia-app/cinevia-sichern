@@ -1,0 +1,21 @@
+name: Problem with the guide or a tool / Problem mit Anleitung oder Werkzeug
+description: Something in the guide is wrong or a script fails. / Etwas in der Anleitung stimmt nicht oder ein Skript scheitert.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach keys, firmware, disc images or film content.** / **Niemals Schlüssel, Firmware, Abbilder oder Filminhalte anhängen.**
+  - type: textarea
+    id: was
+    attributes:
+      label: What happened? / Was ist passiert?
+      description: Chapter or script, drive model and firmware version, disc type (DVD/Blu-ray/UHD), operating system.
+    validations:
+      required: true
+  - type: textarea
+    id: ausgabe
+    attributes:
+      label: Output / Ausgabe
+      description: Relevant output of the script; for Cinevia problems, the output of `bericht_erstellen`.
+      render: text
