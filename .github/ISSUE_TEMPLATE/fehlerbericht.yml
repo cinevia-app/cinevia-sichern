@@ -17,5 +17,5 @@ body:
     id: ausgabe
     attributes:
       label: Output / Ausgabe
-      description: Relevant output of the script; for Cinevia problems, the output of `bericht_erstellen`.
+      description: Relevant output of the script; for Cinevia problems, the output of `create_report`.
       render: text
