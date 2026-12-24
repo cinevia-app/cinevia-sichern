@@ -1,0 +1,42 @@
+# Settings for the tools in this folder. Copy to ~/.config/cinevia-sichern/config (or point
+# CINEVIA_SICHERN_CONFIG at your copy) and change what you need. This is a shell file:
+# NAME="value", no spaces around the equals sign. Anything set in the environment wins over
+# this file, so a single run can differ: WORK_DIR=/mnt/scratch ./rip.sh ...
+
+# Working folder. Holds archive/<short-name>/ per disc, the inventory existing.csv and
+# check-log.csv. A Blu-ray needs 50 to 100 GB here while you work on it (folder plus image),
+# a 4K UHD disc up to 200 GB.
+WORK_DIR="$HOME/disc-backup"
+
+# Your library: where finished images go and where Cinevia reads them. A local folder
+# (a mounted disk or network share) or host:/path, reached with rsync over ssh
+# (key authentication; a path on the host without spaces or quotes).
+#LIBRARY="/Volumes/Films"
+#LIBRARY="pi@cinevia.local:/srv/cinevia/films"
+
+# How images are filed (docs/filing.md):
+#   archive   <LIBRARY>/archive/<short-name>/<short-name>.img, title and year from existing.csv
+#   title     <LIBRARY>/<Title (Year)>.iso
+LAYOUT="archive"
+
+# MakeMKV's command line program. Found automatically in the PATH and in /Applications.
+#MAKEMKVCON="/Applications/MakeMKV.app/Contents/MacOS/makemkvcon"
+# Which drive MakeMKV reads: disc:0 is the first one. On Linux also dev:/dev/sr0.
+MAKEMKV_SOURCE="disc:0"
+# MakeMKV read cache in MB.
+MAKEMKV_CACHE="1024"
+
+# Device node of the optical drive, if it is not found automatically
+# (macOS: /dev/disk4, Linux: /dev/sr0).
+#DRIVE="/dev/sr0"
+
+# mkisofs or genisoimage, if not in the PATH.
+#MKISOFS="/usr/local/bin/mkisofs"
+
+# burn.sh: cdrecord device and speed. Device default: IOBDServices on macOS, /dev/sr0 on Linux.
+#BURN_DEVICE="IOBDServices"
+BURN_SPEED="4"
+
+# remux.sh: audio language marked as default in the MKV (ISO 639-2: ger, eng, fre, spa ...).
+# Empty: the first audio track.
+PREFERRED_LANGUAGE=""

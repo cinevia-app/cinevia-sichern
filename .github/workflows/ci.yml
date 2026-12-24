@@ -1,0 +1,45 @@
+# CI for the tools: shellcheck, Python compile, tests. Runs for pull requests and main. No secrets needed.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (shellcheck, compile, tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: System packages
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends shellcheck genisoimage rsync
+      - name: shellcheck
+        run: shellcheck -x tools/*.sh
+      - name: Python compile
+        run: python3 -m py_compile tools/*.py tests/*.py
+      - name: Every tool has --help
+        run: |
+          set -e
+          for t in tools/*.sh; do [ "$t" = tools/common.sh ] || bash "$t" --help >/dev/null; done
+          for t in tools/*.py; do python3 "$t" --help >/dev/null; done
+      - name: Tests
+        run: python3 -m unittest discover -s tests -v
+
+  macos:
+    name: macOS (tests, bash 3.2)
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tests
+        run: python3 -m unittest discover -s tests -v
