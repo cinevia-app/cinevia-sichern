@@ -45,7 +45,7 @@ check_disc() {
   local name="$1" dev="${2:-}" sectors want out status gb secs got result
   [ -n "$dev" ] || dev="$(optical_device)" || die "no drive with a disc found (set DRIVE if it is not detected)"
   sectors="$(inv_get "$name" image_sectors)"; want="$(inv_get "$name" sha256)"
-  [ -n "$sectors" ] && [ -n "$want" ] || die "$name has no sector count or SHA-256 in the inventory"
+  if [ -z "$sectors" ] || [ -z "$want" ]; then die "$name has no sector count or SHA-256 in the inventory"; fi
   log "Checking $name on $dev: reading $(( sectors * SECTOR / 1000000000 )) GB"
   out="$(python3 -I - "$(raw_device "$dev")" "$sectors" <<'PY'
 import hashlib, os, sys, time
