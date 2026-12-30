@@ -6,6 +6,7 @@
 #   rip.sh the-matrix "The Matrix (1999)"
 #   rip.sh the-x-files-s01-d1 "The X-Files S01E01-E04"
 #
+# An HD DVD (HVDVD_TS) is handed to hd-dvd.sh, which writes a raw image and an MKV.
 # A DVD (VIDEO_TS) is mirrored with dvdbackup and libdvdcss, a Blu-ray or 4K UHD disc with
 # MakeMKV (makemkvcon backup --decrypt). The kind of disc is detected. Afterwards the disc is
 # ejected and image.sh builds the image and its SHA-256.
@@ -14,8 +15,10 @@
 #   --keep-disc   do not eject
 #
 # The short name (a-z, 0-9, hyphens) names the folder, the image and the line in the inventory.
+# Many HD DVDs carry an ordinary DVD on the back: if this reads a DVD instead, turn the disc over.
 # The title is what Cinevia shows: "Title (Year)", for series "Show S01E01-E04".
-# Settings: see config.example. Details: docs/dvd.md, docs/blu-ray.md, docs/4k-uhd.md.
+# Settings: see config.example. Details: docs/dvd.md, docs/blu-ray.md, docs/4k-uhd.md,
+# docs/hd-dvd.md.
 # shellcheck source=SCRIPTDIR/common.sh
 source "$(dirname "$0")/common.sh"
 
@@ -41,13 +44,17 @@ dir="$ARCHIVE/$name"
 mkdir -p "$dir"
 mnt="$(disc_mount_point "$dev")"
 if [ -z "$mnt" ] && [ "$OS" != Darwin ] && command -v udevadm >/dev/null 2>&1; then
-  # A DVD has to be mounted to be recognised and compared; desktops do that themselves, servers do not.
+  # A DVD or HD DVD has to be mounted to be recognised and compared; desktops do that themselves, servers do not.
   case "$(udevadm info -q property -n "$dev" 2>/dev/null || true)" in
-    *ID_CDROM_MEDIA_DVD=1*)
+    *ID_CDROM_MEDIA_DVD=1*|*ID_CDROM_MEDIA_HDDVD*=1*)
       if command -v udisksctl >/dev/null 2>&1; then udisksctl mount -b "$dev" >/dev/null 2>&1 || true; fi
       mnt="$(disc_mount_point "$dev")"
-      [ -n "$mnt" ] || die "the DVD in $dev is not mounted. Mount it (udisksctl mount -b $dev) and run again." ;;
+      [ -n "$mnt" ] || die "the disc in $dev is not mounted. Mount it (udisksctl mount -b $dev) and run again." ;;
   esac
+fi
+if [ -n "$mnt" ] && [ -d "$mnt/HVDVD_TS" ]; then
+  if [ "$eject" = 1 ]; then DRIVE="$dev" exec "$TOOLS_DIR/hd-dvd.sh" "$name" "$title"
+  else DRIVE="$dev" exec "$TOOLS_DIR/hd-dvd.sh" --keep-disc "$name" "$title"; fi
 fi
 start=$(date +%s)
 

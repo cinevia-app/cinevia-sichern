@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.0] - 2026-12-30
+
+- HD DVD: new chapter `docs/hd-dvd.md` and tool `hd-dvd.sh` (raw image of the disc, film as MKV). `rip.sh` recognises an HD DVD
+  by itself, `file.sh` and `verify.sh` handle its two files.
+
 ## [1.0.0] - 2026-12-24
 
 First release.

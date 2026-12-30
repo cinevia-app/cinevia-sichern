@@ -13,6 +13,7 @@ the MakeMKV forum is kept current by its author.
 | DVD | any DVD or Blu-ray drive | libdvdcss ([dvd.md](dvd.md)) |
 | Blu-ray | any Blu-ray drive | MakeMKV ([blu-ray.md](blu-ray.md)) |
 | 4K UHD | a BDXL-capable Blu-ray drive in **LibreDrive** mode | MakeMKV ([4k-uhd.md](4k-uhd.md)) |
+| HD DVD | an HD DVD drive, for example the external one of the Xbox 360 | MakeMKV ([hd-dvd.md](hd-dvd.md)) |
 
 A 4K UHD disc has three layers (66 or 100 GB) in the BDXL format, so the drive must read BDXL at all.
 Beyond that, a drive's firmware answers the questions AACS 2 asks only to a licensed player, and it

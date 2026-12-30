@@ -64,7 +64,7 @@ fire or theft. Keep every image twice, on storage that does not share a power su
 a building: the library Cinevia plays from and one more disk. The working folder is not a copy; it is
 where images are made and it gets emptied.
 
-Space per disc: DVD 4 to 8 GB, Blu-ray 25 to 50 GB, 4K UHD 50 to 100 GB. While you work on a disc,
+Space per disc: DVD 4 to 8 GB, Blu-ray 25 to 50 GB, 4K UHD 50 to 100 GB, HD DVD 15 to 30 GB. While you work on a disc,
 the backup folder and the image exist side by side, so allow twice that in the working folder. Once
 the image is built and verified, the folder `backup/` can go; the image contains everything in it.
 

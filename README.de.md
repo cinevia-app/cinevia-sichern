@@ -5,7 +5,7 @@
 # cinevia-sichern
 
 **Vom Regal ins Archiv.**<br>
-Eigene DVDs, Blu-rays und 4K-UHD-Discs sichern, prüfen und für
+Eigene DVDs, Blu-rays, 4K-UHD-Discs und HD DVDs sichern, prüfen und für
 [Cinevia](https://github.com/cinevia-app/cinevia) ablegen.
 
 [![Licence: Apache-2.0](https://img.shields.io/github/license/cinevia-app/cinevia-sichern?color=7d3cc8)](LICENSE)
@@ -21,7 +21,7 @@ Eigene DVDs, Blu-rays und 4K-UHD-Discs sichern, prüfen und für
 
 Eine Anleitung und ein Satz kleiner Werkzeuge, um vollständige, geprüfte Kopien der Discs im eigenen
 Regal anzulegen und so abzulegen, dass der [Cinevia-Server](https://github.com/cinevia-app/cinevia) sie
-liest: ein Abbild je Disc, Bit für Bit der Inhalt der Disc, abspielbar auf Apple TV, iPhone, iPad und
+liest: ein Abbild je Disc (bei HD DVDs eine MKV), Bit für Bit der Inhalt der Disc, abspielbar auf Apple TV, iPhone, iPad und
 Mac mit allen Tonspuren, Untertiteln und Kapiteln.
 
 Die Kapitel unter `docs/`, die Werkzeuge und ihre Meldungen sind englisch; diese Seite ist die
@@ -36,7 +36,7 @@ tools/file.sh the-matrix                         # in die Mediathek kopieren und
 ```
 
 Danach kommt die Disc zurück ins Regal, und der Film erscheint in Cinevia unter seinem Titel.
-Eine DVD braucht 15 bis 30 Minuten, eine Blu-ray 30 bis 90, eine 4K-UHD-Disc bis zu zwei Stunden.
+Eine DVD braucht 15 bis 30 Minuten, eine Blu-ray 30 bis 90, eine 4K-UHD-Disc bis zu zwei Stunden, eine HD DVD etwa eine Stunde.
 
 ## Die Anleitung
 
@@ -47,6 +47,7 @@ Eine DVD braucht 15 bis 30 Minuten, eine Blu-ray 30 bis 90, eine 4K-UHD-Disc bis
 | [DVD](docs/dvd.md) | CSS und wie libdvdcss an die Schlüssel kommt; Regionalcodes; Strukturschutz; Lesefehler; Lockvogel-Titel |
 | [Blu-ray](docs/blu-ray.md) | AACS und BD+ Schritt für Schritt; wie MakeMKV entschlüsselt; ein UDF-2.50-Abbild bauen; den Film unter den Playlists finden |
 | [4K UHD](docs/4k-uhd.md) | AACS 2; woher die Disc-Schlüssel kommen (MakeMKV, KEYDB.cfg von FindVUK); die Disc-ID; womit zu rechnen ist |
+| [HD DVD](docs/hd-dvd.md) | Das Laufwerk der Xbox 360; Kombi-Discs und die richtige Seite; Rohabbild und MKV; der Name, den Cinevia braucht |
 | [Serien](docs/series.md) | Folgenreihenfolge: die Gesamtwiedergabe-Playlist, Sonys playbackconfig.xml, Menübilder; Bonus-Discs |
 | [Prüfen](docs/checking.md) | Hash-Prüfung beim Lesen; SHA-256 nach jeder Kopie; die jährliche Prüfung; Brennen auf BD-R und Prüfen gebrannter Discs |
 | [Ablegen](docs/filing.md) | Ordner und Namen genau so, wie Cinevia sie liest; die Bestandsliste `existing.csv`; Hochladen auf den Server |
@@ -57,11 +58,12 @@ Eine DVD braucht 15 bis 30 Minuten, eine Blu-ray 30 bis 90, eine 4K-UHD-Disc bis
 In [`tools/`](tools/README.md), für macOS und Linux. Shell und Python ohne Fremdpakete; jedes Werkzeug
 erklärt sich mit `--help`.
 
-> Die Werkzeuge sind eine erste Veröffentlichung und sind noch nicht an einer echten Disc gelaufen; die Befehle der Anleitung sind die in der Praxis verwendeten. Rückmeldungen sind willkommen.
+> Die Werkzeuge sind eine erste Veröffentlichung und sind noch nicht an einer echten Disc gelaufen (`hd-dvd.sh`: nur am Rohabbild einer Disc); die Befehle der Anleitung sind die in der Praxis verwendeten. Rückmeldungen sind willkommen.
 
 | Werkzeug | Aufgabe |
 |---|---|
-| `rip.sh` | liest eine DVD (dvdbackup, libdvdcss) oder eine Blu-ray bzw. 4K-UHD-Disc (MakeMKV) entschlüsselt in einen Ordner und bewertet das Ergebnis |
+| `rip.sh` | liest eine DVD (dvdbackup, libdvdcss) oder eine Blu-ray bzw. 4K-UHD-Disc (MakeMKV) entschlüsselt in einen Ordner und bewertet das Ergebnis; übergibt eine HD DVD an `hd-dvd.sh` |
+| `hd-dvd.sh` | liest eine HD DVD: Rohabbild der Disc und daraus der Film als MKV |
 | `image.sh` | baut aus dem Ordner das Abbild, vergleicht es mit dem Ordner, legt die SHA-256 ab |
 | `verify.sh` | prüft Abbilder, gebrannte Discs oder beliebige Dateien gegen die abgelegte Prüfsumme; führt ein Protokoll |
 | `file.sh` | kopiert ein Abbild in die Mediathek (lokal oder über ssh) in der Ordnung, die Cinevia liest, und prüft es dort |

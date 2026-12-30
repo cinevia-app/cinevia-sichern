@@ -19,6 +19,7 @@ name="$1"; check_name "$name"
 need python3
 need cdrecord "It is part of cdrtools, see docs/software.md."
 img="$ARCHIVE/$name/$name.img"
+[ "$(inv_get "$name" format)" != "HD DVD" ] || die "$name is an HD DVD: there are no blank discs a burned copy would play from"
 [ -f "$img" ] || die "$img is missing (fetch it back from your library first)"
 want="$(inv_get "$name" sha256)"; medium="$(inv_get "$name" target_medium)"
 [ -n "$want" ] || die "$name has no SHA-256 in the inventory"

@@ -1,6 +1,6 @@
 # Tools
 
-> The tools are a first release and have not yet been run against a physical disc; the guide's commands are the ones used in practice. Reports welcome.
+> The tools are a first release and have not yet been run against a physical disc (`hd-dvd.sh`: only against the raw image of one); the guide's commands are the ones used in practice. Reports welcome.
 
 Small programs for the steps the [guide](../README.md#the-guide) describes. Shell (bash 3.2 or newer)
 and Python 3.8 or newer without third-party packages; macOS and Linux. Every tool prints its
@@ -28,6 +28,9 @@ description with `--help`.
       makemkv.log                   what MakeMKV said (dvdbackup.log for a DVD)
 ```
 
+For an HD DVD the folder holds `<Title (Year)> HD DVD.mkv` and the encrypted raw image `<short-name>.img`, each with its
+`.sha256`, and no `backup/`.
+
 The **short name** (`the-matrix`: lowercase letters, digits, hyphens) names the folder, the image and
 the line in the inventory. The **title** (`The Matrix (1999)`) is what Cinevia shows; you give it to
 `rip.sh` once, and it lives in the inventory from then on.
@@ -37,6 +40,7 @@ the line in the inventory. The **title** (`The Matrix (1999)`) is what Cinevia s
 | Tool | Usage | Chapter |
 |---|---|---|
 | `rip.sh` | `rip.sh [--no-image] [--keep-disc] <short-name> ["Title (Year)"]` | [DVD](../docs/dvd.md), [Blu-ray](../docs/blu-ray.md), [4K UHD](../docs/4k-uhd.md) |
+| `hd-dvd.sh` | `hd-dvd.sh [--keep-disc] <short-name> ["Title (Year)"]` | [HD DVD](../docs/hd-dvd.md) |
 | `image.sh` | `image.sh <short-name> [VOLUME_LABEL]` | [Blu-ray](../docs/blu-ray.md), [Checking](../docs/checking.md) |
 | `verify.sh` | `verify.sh <short-name>` · `--all` · `--disc <short-name> [device]` · `--file <path>` | [Checking](../docs/checking.md) |
 | `file.sh` | `file.sh <short-name>` | [Filing](../docs/filing.md) |

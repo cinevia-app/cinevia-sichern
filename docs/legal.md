@@ -5,7 +5,7 @@ copy for yourself, and whether you may get past the disc's copy protection to do
 differ by country and are stated here as the law texts give them, with a link to each text.
 State: December 2026. The linked texts are authoritative; this page is a summary, not legal advice.
 
-DVDs (CSS), Blu-rays (AACS, BD+) and 4K UHD discs (AACS 2) all carry what the laws below call
+DVDs (CSS), Blu-rays (AACS, BD+), HD DVDs (AACS) and 4K UHD discs (AACS 2) all carry what the laws below call
 "effective technological measures". A disc without any protection, which exists, raises only the
 first question.
 

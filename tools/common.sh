@@ -72,6 +72,9 @@ check_name() {
   [[ "$1" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "short name '$1': use only a-z, 0-9 and hyphens (for example the-matrix)"
 }
 
+# file_title <title>: without the characters that do not belong in a file name.
+file_title() { printf '%s' "$1" | tr -d "':/\\\\\"*?<>|"; }
+
 file_size() { python3 -I -c 'import os, sys; print(os.path.getsize(sys.argv[1]))' "$1"; }
 
 sha256_of() {

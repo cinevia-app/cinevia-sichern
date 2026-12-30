@@ -21,6 +21,9 @@ the title. Leave these in place; they let a rebuilt catalog recover your correct
 needs write permission in the folder for that, and read permission on the files (user `cinevia`
 on a standard installation; `image.sh` makes images readable for everyone on the machine).
 
+An **HD DVD** is filed as MKV, not as image, and its file name has to end in `HD DVD`
+(`Miami Vice (2006) HD DVD.mkv`): that is how the server (2.1 or newer) tells it from a Blu-ray. See [hd-dvd.md](hd-dvd.md).
+
 ## Two layouts
 
 Set `LIBRARY` to the folder (or `host:/path`) and choose with `LAYOUT`. `file.sh` does the rest.

@@ -14,6 +14,9 @@
 #     <LIBRARY>/<Title (Year)>.iso
 #     <LIBRARY>/<Title (Year)>.iso.sha256
 #
+# For an HD DVD the MKV is filed as "<Title (Year)> HD DVD.mkv" in both layouts, because Cinevia tells an
+# HD DVD by the file name. The encrypted raw image stays in your working folder (docs/hd-dvd.md).
+#
 # After copying, the SHA-256 is computed again at the destination and compared. Only then the
 # inventory gets filed_on. An interrupted copy continues when you run the command again.
 # Add <LIBRARY> (or <LIBRARY>/archive) as a source in Cinevia; new files are picked up by the
@@ -25,20 +28,24 @@ case "${1:-}" in -h|--help) show_help "$0"; exit 0 ;; "") show_help "$0" >&2; ex
 name="$1"; check_name "$name"
 need python3; need rsync
 [ -n "$LIBRARY" ] || die "LIBRARY is not set (a folder or host:/path), see config.example"
-img="$ARCHIVE/$name/$name.img"
+img="$ARCHIVE/$name/$name.img"; hd_dvd=0
+if [ "$(inv_get "$name" format)" = "HD DVD" ]; then
+  hd_dvd=1; img="$ARCHIVE/$name/$(file_title "$(inv_get "$name" title)").mkv"
+fi
 [ -f "$img" ] || die "$img is missing"
 want="$(inv_get "$name" sha256)"
-[ -n "$want" ] || die "$name has no SHA-256 in the inventory (run image.sh)"
+[ -n "$want" ] || die "$name has no SHA-256 in the inventory (run image.sh, for an HD DVD hd-dvd.sh)"
 
 case "$LAYOUT" in
   archive) sub="archive/$name"; target="$name.img" ;;
   title)
     # Characters that do not belong in a file name are dropped; Cinevia reads "Title (Year)" from the rest.
-    title="$(inv_get "$name" title | tr -d "':/\\\\\"*?<>|")"
+    title="$(file_title "$(inv_get "$name" title)")"
     [ -n "$title" ] || die "$name has no title in the inventory"
     sub=""; target="$title.iso" ;;
   *) die "LAYOUT must be archive or title, not '$LAYOUT'" ;;
 esac
+[ "$hd_dvd" = 0 ] || target="$(basename "$img")"
 
 remote=""; root="$LIBRARY"
 case "$LIBRARY" in

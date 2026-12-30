@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Check a backup against its SHA-256.
 #
-# Usage: verify.sh <short-name>                    the image in archive/<short-name>/
+# Usage: verify.sh <short-name>                    the image in archive/<short-name>/ (HD DVD: MKV and raw image)
 #        verify.sh --all                           every image in archive/
 #        verify.sh --disc <short-name> [device]    the burned disc in the drive
 #        verify.sh --file <path>                   any file against <path>.sha256 next to it
@@ -21,8 +21,27 @@ record() {   # record <short-name> <what> <result> <gb> <seconds> <sha256>
   echo "$(date +%F);$1;$2;$3;$4;$5;$6" >> "$CHECK_LOG"
 }
 
+# An HD DVD is two files, each with its own .sha256: the MKV and the encrypted raw image.
+check_hd_dvd() {
+  local name="$1" f start got rc=0 n=0 result="ok (HD DVD)"
+  for f in "$ARCHIVE/$name"/*.mkv "$ARCHIVE/$name/$name.img"; do
+    [ -f "$f" ] && [ -f "$f.sha256" ] || continue
+    n=$((n + 1)); start=$(date +%s); got="$(sha256_of "$f")"
+    if [ "$got" = "$(cut -d' ' -f1 "$f.sha256")" ]; then
+      record "$name" "${f##*.}" ok "" $(( $(date +%s) - start )) "$got"; log "$name: ${f##*/} ok"
+    else
+      record "$name" "${f##*.}" MISMATCH "" $(( $(date +%s) - start )) "$got"; result="MISMATCH (${f##*.})"; rc=1
+      log "$name: MISMATCH - ${f##*/} is damaged, restore it from your second copy"
+    fi
+  done
+  [ "$n" -gt 0 ] || { warn "$name: no file with a .sha256 in $ARCHIVE/$name"; return 1; }
+  inv_set "$name" checked_on "$(date +%F)" check_result "$result"
+  return $rc
+}
+
 check_image() {
   local name="$1" img="$ARCHIVE/$1/$1.img" want got start
+  if [ "$(inv_get "$name" format)" = "HD DVD" ]; then check_hd_dvd "$name"; return; fi
   [ -f "$img" ] || { warn "$name: $img is missing"; return 1; }
   want="$(inv_get "$name" sha256)"
   [ -n "$want" ] || want="$(cut -d' ' -f1 "$img.sha256" 2>/dev/null || true)"
@@ -97,7 +116,7 @@ case "${1:-}" in
     rc=0; n=0
     for d in "$ARCHIVE"/*/; do
       name="$(basename "$d")"
-      [ -f "$d$name.img" ] || continue
+      [ -f "$d$name.img" ] || [ "$(inv_get "$name" format)" = "HD DVD" ] || continue
       n=$((n + 1)); check_image "$name" || rc=1
     done
     [ "$n" -gt 0 ] || die "no images in $ARCHIVE"

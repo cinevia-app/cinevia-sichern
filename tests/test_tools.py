@@ -178,7 +178,7 @@ class Inventory(unittest.TestCase):
 
 class Shell(unittest.TestCase):
     def test_help(self):
-        for t in ("rip.sh", "image.sh", "verify.sh", "burn.sh", "file.sh", "remux.sh"):
+        for t in ("rip.sh", "image.sh", "verify.sh", "burn.sh", "file.sh", "remux.sh", "hd-dvd.sh"):
             r = tool(t, "--help")
             self.assertIn("Usage:", r.stdout, t)
             self.assertNotIn("shellcheck", r.stdout, t)
@@ -254,6 +254,87 @@ class ImageVerifyFile(unittest.TestCase):
             r = tool("verify.sh", "--all", env=env, check=False)
             self.assertEqual(r.returncode, 1)
             self.assertIn("MISMATCH", r.stdout)
+
+
+FAKES = {
+    # The helpers ask the system for the drive the macOS way, on every system the tests run on
+    "uname": "echo Darwin",
+    "diskutil": 'echo "   Mount Point:   $DISC"; echo "   Disk Size:   1.0 MB ($(wc -c < "$DRIVE" | tr -d " ") Bytes)"',
+    "makemkvcon": """
+echo "$*" >> "$CALLS"
+case "$*" in
+  *disc:9999*) echo "DRV:0,2,999,12,\\"BD-RE\\",\\"\\",\\"/dev/rdisk9\\""; echo "DRV:1,2,999,12,\\"HD DVD\\",\\"FILM\\",\\"$DRIVE\\"" ;;
+  *" info iso:"*) [ -n "${NO_ISO:-}" ] || printf 'TINFO:0,9,0,"0:12:00"\\nTINFO:3,9,0,"2:19:42"\\n' ;;
+  *" info disc:1"*) printf 'TINFO:3,9,0,"2:19:42"\\n' ;;
+  *" mkv "*) for out in "$@"; do :; done; echo film > "$out/title_t03.mkv"; echo 'MSG:5036,260,1,"Copy complete. 1 titles saved."' ;;
+esac""",
+    "ffprobe": 'case "$*" in *height*) echo "${LINES_OF_PICTURE:-1080}" ;; *) echo 8382.1 ;; esac',
+    "ffmpeg": 'echo "Application provided invalid, non monotonically increasing dts" >&2',
+}
+
+
+@unittest.skipUnless(shutil.which("rsync"), "needs rsync")
+class HdDvd(unittest.TestCase):
+    """rip.sh, hd-dvd.sh, verify.sh and file.sh with a made-up disc; MakeMKV, ffmpeg and the drive are stand-ins."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        p = lambda *n: os.path.join(self.tmp, *n)
+        for d in ("bin", "disc/HVDVD_TS", "library"):
+            os.makedirs(p(d))
+        for n, body in FAKES.items():
+            with open(p("bin", n), "w") as f:
+                f.write("#!/bin/bash\n" + body + "\n")
+            os.chmod(p("bin", n), 0o755)
+        with open(p("drive"), "wb") as f:
+            f.write(os.urandom(3 * 1024 * 1024 + 2048))
+        self.dir = p("work", "archive", "film-hddvd")
+        self.env = {"PATH": p("bin") + os.pathsep + os.environ["PATH"], "DRIVE": p("drive"), "DISC": p("disc"), "CALLS": p("calls"),
+                    "WORK_DIR": p("work"), "LIBRARY": p("library"), "MAKEMKVCON": p("bin", "makemkvcon")}
+        self.inv = p("work", "existing.csv")
+
+    def test_chain(self):
+        tool("rip.sh", "film-hddvd", "Film: One (2006)", env=self.env)
+        mkv, img = os.path.join(self.dir, "Film One (2006) HD DVD.mkv"), os.path.join(self.dir, "film-hddvd.img")
+        self.assertTrue(os.path.exists(mkv))
+        with open(img, "rb") as a, open(self.env["DRIVE"], "rb") as b:
+            self.assertEqual(a.read(), b.read())
+        # The longest title, taken from the image and not from the disc
+        self.assertIn(f"mkv iso:{img} 3 ", text(self.env["CALLS"]))
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "mkv.part")))
+        self.assertEqual(text(os.path.join(self.dir, "decode.log")), "")
+        self.assertEqual(tool("inventory.py", "--file", self.inv, "get", "film-hddvd", "format").stdout.strip(), "HD DVD")
+
+        self.assertIn("Film One (2006) HD DVD.mkv ok", tool("verify.sh", "--all", env=self.env).stdout)
+        tool("file.sh", "film-hddvd", env=self.env)
+        filed = os.path.join(self.env["LIBRARY"], "archive", "film-hddvd")
+        self.assertEqual(sorted(os.listdir(filed)), ["Film One (2006) HD DVD.mkv", "Film One (2006) HD DVD.mkv.sha256"])
+        tool("file.sh", "film-hddvd", env=dict(self.env, LAYOUT="title"))
+        self.assertTrue(os.path.exists(os.path.join(self.env["LIBRARY"], "Film One (2006) HD DVD.mkv")))
+
+        self.assertNotEqual(tool("hd-dvd.sh", "film-hddvd", env=self.env, check=False).returncode, 0)  # never overwrites
+        # The raw image is enough to write the MKV again
+        os.remove(mkv)
+        tool("hd-dvd.sh", "film-hddvd", env=dict(self.env, DRIVE="/dev/null/none"))
+        self.assertTrue(os.path.exists(mkv))
+        with open(img, "r+b") as f:
+            f.write(b"damage")
+        r = tool("verify.sh", "film-hddvd", env=self.env, check=False)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("film-hddvd.img is damaged", r.stdout)
+
+    def test_film_from_the_disc_if_the_image_does_not_open(self):
+        tool("rip.sh", "film-hddvd", "Film (2006) HD DVD", env=dict(self.env, NO_ISO="1"))
+        self.assertIn("mkv disc:1 3 ", text(self.env["CALLS"]))
+        self.assertTrue(os.path.exists(os.path.join(self.dir, "Film (2006) HD DVD.mkv")))
+
+    def test_wrong_side_and_wrong_picture(self):
+        r = tool("rip.sh", "film-hddvd", env=dict(self.env, LINES_OF_PICTURE="480"), check=False)
+        self.assertIn("not the HD film", r.stderr)
+        os.rename(os.path.join(self.env["DISC"], "HVDVD_TS"), os.path.join(self.env["DISC"], "VIDEO_TS"))
+        r = tool("hd-dvd.sh", "other", env=self.env, check=False)
+        self.assertIn("Turn it over", r.stderr)
 
 
 if __name__ == "__main__":

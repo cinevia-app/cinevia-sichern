@@ -5,7 +5,7 @@
 # cinevia-sichern
 
 **From the shelf to the archive.**<br>
-How to back up the DVDs, Blu-rays and 4K UHD discs you own, check them and file them for
+How to back up the DVDs, Blu-rays, 4K UHD discs and HD DVDs you own, check them and file them for
 [Cinevia](https://github.com/cinevia-app/cinevia).
 
 [![Licence: Apache-2.0](https://img.shields.io/github/license/cinevia-app/cinevia-sichern?color=7d3cc8)](LICENSE)
@@ -21,7 +21,7 @@ How to back up the DVDs, Blu-rays and 4K UHD discs you own, check them and file 
 
 A guide and a set of small tools for making complete, verified copies of the discs on your own shelf
 and filing them so that the [Cinevia server](https://github.com/cinevia-app/cinevia) reads them:
-one image per disc, bit for bit what the disc contains, playable on Apple TV, iPhone, iPad and Mac
+one image per disc (an MKV for an HD DVD), bit for bit what the disc contains, playable on Apple TV, iPhone, iPad and Mac
 with all audio tracks, subtitles and chapters.
 
 ## The way of a disc
@@ -33,7 +33,7 @@ tools/file.sh the-matrix                         # copy it to your library, chec
 ```
 
 Then the disc goes back on the shelf, and the film appears in Cinevia under its title.
-A DVD takes 15 to 30 minutes, a Blu-ray 30 to 90, a 4K UHD disc up to two hours.
+A DVD takes 15 to 30 minutes, a Blu-ray 30 to 90, a 4K UHD disc up to two hours, an HD DVD about an hour.
 
 ## The guide
 
@@ -44,6 +44,7 @@ A DVD takes 15 to 30 minutes, a Blu-ray 30 to 90, a 4K UHD disc up to two hours.
 | [DVD](docs/dvd.md) | CSS and how libdvdcss gets the keys; region codes; structural protection; read errors; decoy titles |
 | [Blu-ray](docs/blu-ray.md) | AACS and BD+ step by step; how MakeMKV decrypts; building a UDF 2.50 image; finding the film among the playlists |
 | [4K UHD](docs/4k-uhd.md) | AACS 2; where disc keys come from (MakeMKV, KEYDB.cfg from FindVUK); the disc ID; what to expect |
+| [HD DVD](docs/hd-dvd.md) | The Xbox 360 drive; combo discs and the right side; raw image and MKV; the name Cinevia needs |
 | [Series](docs/series.md) | Episode order: the play-all playlist, Sony's playbackconfig.xml, menu pictures; bonus discs |
 | [Checking](docs/checking.md) | Hash check while reading; SHA-256 after every copy; the yearly check; burning to BD-R and checking burned discs |
 | [Filing](docs/filing.md) | Folders and names exactly as Cinevia reads them; the inventory `existing.csv`; uploading to the server |
@@ -54,11 +55,12 @@ A DVD takes 15 to 30 minutes, a Blu-ray 30 to 90, a 4K UHD disc up to two hours.
 In [`tools/`](tools/README.md), for macOS and Linux. Shell and Python without third-party packages;
 every tool explains itself with `--help`.
 
-> The tools are a first release and have not yet been run against a physical disc; the guide's commands are the ones used in practice. Reports welcome.
+> The tools are a first release and have not yet been run against a physical disc (`hd-dvd.sh`: only against the raw image of one); the guide's commands are the ones used in practice. Reports welcome.
 
 | Tool | Does |
 |---|---|
-| `rip.sh` | reads a DVD (dvdbackup, libdvdcss) or a Blu-ray / 4K UHD disc (MakeMKV) into a decrypted folder and judges the result |
+| `rip.sh` | reads a DVD (dvdbackup, libdvdcss) or a Blu-ray / 4K UHD disc (MakeMKV) into a decrypted folder and judges the result; hands an HD DVD to `hd-dvd.sh` |
+| `hd-dvd.sh` | reads an HD DVD: raw image of the disc, and from it the film as MKV |
 | `image.sh` | builds the image from the folder, compares it with the folder, stores the SHA-256 |
 | `verify.sh` | checks images, burned discs or any file against the stored checksum; keeps a log |
 | `file.sh` | copies an image to the library (local or over ssh) in the layout Cinevia reads, verifies it there |
@@ -92,6 +94,6 @@ principles above; pull requests with keys, firmware or film content are closed.
 
 ## Deutsch
 
-Vom Regal ins Archiv: Anleitung und Werkzeuge, um eigene DVDs, Blu-rays und 4K-UHD-Discs zu
+Vom Regal ins Archiv: Anleitung und Werkzeuge, um eigene DVDs, Blu-rays, 4K-UHD-Discs und HD DVDs zu
 sichern, zu prüfen und für Cinevia abzulegen. Die deutsche Fassung dieser Seite steht in
 [README.de.md](README.de.md); die Kapitel unter `docs/` und die Werkzeuge sind englisch.

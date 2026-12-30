@@ -5,11 +5,11 @@ Nothing here is bundled with this repository.
 
 | Program | For | Needed by |
 |---|---|---|
-| [MakeMKV](https://www.makemkv.com/) (`makemkvcon`) | reading and decrypting Blu-ray and 4K UHD discs | `rip.sh` |
+| [MakeMKV](https://www.makemkv.com/) (`makemkvcon`) | reading and decrypting Blu-ray, 4K UHD and HD DVD discs | `rip.sh`, `hd-dvd.sh` |
 | [libdvdcss](https://www.videolan.org/developers/libdvdcss.html) | decrypting DVDs (CSS) | `rip.sh` through dvdbackup |
 | [dvdbackup](https://dvdbackup.sourceforge.net/) | mirroring a DVD's structure | `rip.sh` |
 | mkisofs ([schilytools](https://codeberg.org/schilytools/schilytools)) or genisoimage | building DVD images, and Blu-ray images on Linux | `image.sh` |
-| [ffmpeg](https://ffmpeg.org/) and ffprobe with libbluray | MKV files from a playlist, decode tests | `remux.sh` |
+| [ffmpeg](https://ffmpeg.org/) and ffprobe with libbluray | MKV files from a playlist, decode tests | `remux.sh`, `hd-dvd.sh` (without libbluray) |
 | cdrecord (cdrtools/schilytools) or growisofs | burning | `burn.sh` |
 | Python 3.8 or newer, bash, rsync, ssh | the tools themselves | all |
 
