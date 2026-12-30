@@ -25,7 +25,7 @@ record() {   # record <short-name> <what> <result> <gb> <seconds> <sha256>
 check_hd_dvd() {
   local name="$1" f start got rc=0 n=0 result="ok (HD DVD)"
   for f in "$ARCHIVE/$name"/*.mkv "$ARCHIVE/$name/$name.img"; do
-    [ -f "$f" ] && [ -f "$f.sha256" ] || continue
+    if [ ! -f "$f" ] || [ ! -f "$f.sha256" ]; then continue; fi
     n=$((n + 1)); start=$(date +%s); got="$(sha256_of "$f")"
     if [ "$got" = "$(cut -d' ' -f1 "$f.sha256")" ]; then
       record "$name" "${f##*.}" ok "" $(( $(date +%s) - start )) "$got"; log "$name: ${f##*/} ok"
